@@ -1,0 +1,39 @@
+{
+  "business_standard_example": {
+    "url": "https://www.business-standard.com/industry/news",
+    "css_selector": "div.listingstyle_cardlistlist__dfq57.cardlist",
+    "multi_selector": {
+      "main": "div.listingstyle_cardlistlist__dfq57.cardlist",
+      "mappings": {
+        "title": "a.smallcard-title",
+        "url": "a.smallcard-title@href",
+        "summary": "p.bookreview-title",
+        "date": "span.listingstyle_updtText__lnZb7 span",
+        "is_premium": "span.premium_categorytext__IqxZz",
+        "image_url": "img@src",
+        "image_title": "img@title",
+        "text": "text"
+      }
+    },
+    "notes": {
+      "container_explanation": "Each article is wrapped in div.listingstyle_cardlistlist__dfq57.cardlist",
+      "selector_tips": {
+        "title": "Uses a.smallcard-title to get headline text from link",
+        "url": "Uses @href attribute to extract the full article URL",
+        "summary": "p.bookreview-title contains the article description",
+        "date": "Nested span contains timestamp in format 'Updated On : DD MMM YYYY | HH:MM AM/PM IST'",
+        "premium": "Only premium articles have span.premium_categorytext__IqxZz - will be null for free articles",
+        "image": "img@src gets the image URL, img@title gets descriptive text"
+      },
+      "expected_output_sample": {
+        "title": "Automobiles to pharma & healthcare: India Inc earnings stay in slow lane",
+        "url": "https://www.business-standard.com/industry/news/automobiles-to-pharma-healthcare-india-inc-earnings-stay-in-slow-lane-125081501348_1.html",
+        "summary": "Corporate profits remained weak in Q1FY26, amid single-digit growth in revenues for the ninth consecutive quarter",
+        "date": "Updated On : 15 Aug 2025 | 11:40 PM IST",
+        "is_premium": " premium",
+        "image_url": "https://bsmedia.business-standard.com/_media/bs/img/article/2024-07/19/full/1721399234-6789.jpg?im=FitAndFill=(328,185)",
+        "image_title": "Automobiles to pharma & healthcare: India Inc earnings stay in slow lane"
+      }
+    }
+  }
+}

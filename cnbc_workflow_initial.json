@@ -1,0 +1,1047 @@
+{
+  "name": "My workflow 6",
+  "nodes": [
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 30,
+              "unit": "minutes"
+            }
+          ]
+        }
+      },
+      "id": "2b899849-8a07-4945-ac0f-c8ecc8e56cdc",
+      "name": "Schedule Trigger - CNBC1",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        -2800,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "website_url",
+              "name": "website_url",
+              "value": "https://www.cnbctv18.com/business/",
+              "type": "string"
+            },
+            {
+              "id": "session_id",
+              "name": "session_id",
+              "value": "=cnbc_{{ $now.toUnixInteger() }}_1",
+              "type": "string"
+            },
+            {
+              "id": "processing_status",
+              "name": "processing_status",
+              "value": "initialized",
+              "type": "string"
+            },
+            {
+              "id": "started_at",
+              "name": "started_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "workflow_name",
+              "name": "workflow_name",
+              "value": "CNBC Business News Monitor",
+              "type": "string"
+            },
+            {
+              "id": "trigger_interval",
+              "name": "trigger_interval",
+              "value": "30_minutes",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "dc88c314-6657-47ac-8795-bd58427c3af4",
+      "name": "Initialize State1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -2432,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://a22ab0511592.ngrok-free.app/monitor",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.website_url }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "1be71d47-4737-47c4-bf89-594c8e5fabae",
+      "name": "Monitor.io API Call1",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2176,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "articles_received",
+              "name": "articles_received",
+              "value": "={{ $json.new_items ? $json.new_items.length : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "total_items_on_site",
+              "name": "total_items_on_site",
+              "value": "={{ $json.total_items || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "site_changed",
+              "name": "site_changed",
+              "value": "={{ $json.changed || false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "api_timestamp",
+              "name": "api_timestamp",
+              "value": "={{ $json.timestamp }}",
+              "type": "string"
+            },
+            {
+              "id": "processing_status",
+              "name": "processing_status",
+              "value": "articles_received",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "de936f33-7c0e-468d-be30-9f11f505a2eb",
+      "name": "Track Input Statistics1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1920,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/18cmPzGZGy14K0qHxq0kCiatmwTlFCBx8OyXx6_a8pDM/edit?pli=1&gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18cmPzGZGy14K0qHxq0kCiatmwTlFCBx8OyXx6_a8pDM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "article_index": "={{ $json.new_items.index }}",
+            "url": "={{ $json.url }}",
+            "article_tittle": "={{ $json.article_title }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "article_index",
+              "displayName": "article_index",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "article_tittle",
+              "displayName": "article_tittle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "302b701e-8c5e-45a8-8c36-b6b7ff6f628f",
+      "name": "Save to Google Sheets1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2016,
+        240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DGx8fbBFlLxtXSMk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "new_items",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "a68743d9-3dd0-4a77-9ff9-95d4b4a6571b",
+      "name": "Split Out Articles1",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1696,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "article_id",
+              "name": "new_items.index",
+              "value": "={{ $json.new_items.index }}",
+              "type": "string"
+            },
+            {
+              "id": "article_title",
+              "name": "article_title",
+              "value": "={{ $json.new_items.title }}",
+              "type": "string"
+            },
+            {
+              "id": "54c0a7b5-c0aa-46d4-b796-1b86ccf029ba",
+              "name": "url",
+              "value": "={{ $json.new_items.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e93ba6a3-7c07-46b0-a8a6-e32edb90cd65",
+      "name": "Prepare Article Data1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1440,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze if this news article  is{{ $('Loop Over Items').item.json.new_items.text }} relevant to Indian stock market investors. Consider factors like: company earnings, regulatory changes, market trends, economic policies, sector impacts.Article Tit{{ $('Loop Over Items').item.json.new_items.text }}le:  url:{{ $('Loop Over Items').item.json.new_items.href }} Content: {{ $json.data.markdown }}\n\nstrictly Respond with valid JSON only:{\"relevant\": true/false, \"confidence\": 0.0-1.0, \"reason\": \"brief explanation\"}\n\nnote: The article content is the scraped content from the given URL. The content will be a little bit unstructured since It is scraped from a url.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -560,
+        80
+      ],
+      "id": "ce860e02-8f6d-44ab-ae87-12fed630578f",
+      "name": "AI Agent1",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -640,
+        272
+      ],
+      "id": "f5b73b7e-184d-4284-b469-7b63584265d2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "jJt1qZ27JiXjhTjj",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "scrape",
+        "url": "={{ $json.new_items.url }}",
+        "scrapeOptions": {
+          "options": {
+            "includeTags": {
+              "items": [
+                {
+                  "tag": "article"
+                },
+                {
+                  "tag": "main"
+                },
+                {
+                  "tag": ".story-element"
+                },
+                {
+                  "tag": ".story-content"
+                },
+                {
+                  "tag": ".article-content"
+                },
+                {
+                  "tag": "p"
+                },
+                {
+                  "tag": "h1"
+                },
+                {
+                  "tag": "h2"
+                },
+                {
+                  "tag": "h3"
+                },
+                {
+                  "tag": "h4"
+                },
+                {
+                  "tag": "blockquote"
+                }
+              ]
+            },
+            "excludeTags": {
+              "items": [
+                {
+                  "tag": "nav"
+                },
+                {
+                  "tag": "footer"
+                },
+                {
+                  "tag": "sidebar"
+                },
+                {
+                  "tag": "advertisement"
+                },
+                {
+                  "tag": ".nav"
+                },
+                {
+                  "tag": ".navigation"
+                },
+                {
+                  "tag": ".sidebar"
+                },
+                {
+                  "tag": ".advertisement"
+                },
+                {
+                  "tag": ".ad"
+                },
+                {
+                  "tag": ".share"
+                },
+                {
+                  "tag": ".social"
+                },
+                {
+                  "tag": ".trending"
+                },
+                {
+                  "tag": ".breadcrumb"
+                },
+                {
+                  "tag": ".tags"
+                },
+                {
+                  "tag": ".author-bio"
+                },
+                {
+                  "tag": ".comments"
+                },
+                {
+                  "tag": "script"
+                },
+                {
+                  "tag": "style"
+                },
+                {
+                  "tag": "noscript"
+                }
+              ]
+            },
+            "headers": {}
+          }
+        },
+        "requestOptions": {}
+      },
+      "type": "@mendable/n8n-nodes-firecrawl.firecrawl",
+      "typeVersion": 1,
+      "position": [
+        -864,
+        -80
+      ],
+      "id": "8c518afb-c007-4b63-8b58-30f41d0512ac",
+      "name": "Scrape a url and get its content",
+      "credentials": {
+        "firecrawlApi": {
+          "id": "JIVp9lBcbBtFjVZJ",
+          "name": "Firecrawl account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"relevant\": true,\n  \"confidence\": 0.9,\n  \"reason\": \"The acquisition by Wipro ...\"\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        288
+      ],
+      "id": "5ae48a7c-c949-43ae-bf3a-e093c1b23354",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a68384d5-c9c4-460e-97b7-944dd34f7231",
+              "leftValue": "={{ $json.output.relevant }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -208,
+        80
+      ],
+      "id": "6b4462d1-c07f-42fe-b3d1-77bb8bc23e51",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=  You are a financial news classifier specializing in Indian stock markets. Your task is to analyze news articles and determine their\n   classification for investment purposes.\n\n  Analyze the provided news content and respond with a JSON object containing:\n\n  1. \"type\": Either \"company-specific\" or \"general-market\"\n     - \"company-specific\": News directly mentions specific companies by name\n     - \"general-market\": News affects broad sectors, markets, or economic conditions\n\n  2. \"companies\": Array of company names mentioned (or \"none\" if no specific companies)\n     - Only include companies if explicitly mentioned in the article\n     - Use full company names, not abbreviations\n\n  3. \"sectors\": Array of affected sectors (banking, technology, pharma, etc.)\n\n  4. \"search_queries\": Array of search queries to find affected stocks\n     GENERATE SEARCH QUERIES IN THESE SCENARIOS:\n     \n     a) No companies mentioned (companies=\"none\")\n     b) Companies mentioned BUT news could affect many more companies in the sector\n     c) News article doesn't provide enough information about affected companies\n     d) Mentioned company's stock listing status is uncertain\n     e) News has broad market implications beyond mentioned companies\n     f) Regulatory/policy changes affecting entire industries\n     \n     SEARCH QUERY EXAMPLES:\n     - \"Which [sector] companies are listed on NSE BSE India?\"\n     - \"Top Indian [sector] stocks affected by [news topic]\"\n     - \"Is [company name] listed on Indian stock exchanges NSE BSE?\"\n     - \"[Sector] companies that could be impacted by [policy/event]\"\n     - \"Indian [sector] stocks trading on NSE BSE exchanges\"\n\n  5. \"confidence\": Rate your confidence in the classification (0.1 to 1.0)\n     - Lower confidence when information is incomplete\n     - Higher confidence when companies and impacts are clearly stated\n\n  6. \"research_reason\": Brief explanation of why search queries are needed (or \"not_needed\")\n\n  Example responses:\n\n  Company mentioned but broad impact:\n  {\n    \"type\": \"company-specific\",\n    \"companies\": [\"State Bank of India\"],\n    \"sectors\": [\"banking\", \"finance\"],\n    \"search_queries\": [\n      \"Which Indian banking companies are listed on NSE BSE?\",\n      \"Banking sector stocks affected by RBI policy changes\",\n      \"Top Indian bank stocks trading on exchanges\"\n    ],\n    \"confidence\": 0.8,\n    \"research_reason\": \"RBI policy affects entire banking sector beyond SBI\"\n  }\n\n  Unclear listing status:\n  {\n    \"type\": \"company-specific\",\n    \"companies\": [\"XYZ Technologies\"],\n    \"sectors\": [\"technology\"],\n    \"search_queries\": [\n      \"Is XYZ Technologies listed on NSE BSE India?\",\n      \"Indian technology companies similar to XYZ Technologies\",\n      \"Technology sector stocks on Indian exchanges\"\n    ],\n    \"confidence\": 0.6,\n    \"research_reason\": \"Uncertain if mentioned company is publicly listed\"\n  }\n\n  Insufficient information:\n  {\n    \"type\": \"general-market\",\n    \"companies\": \"none\",\n    \"sectors\": [\"automotive\"],\n    \"search_queries\": [\n      \"Which Indian automotive companies are listed on NSE BSE?\",\n      \"Top Indian auto sector stocks affected by EV policies\",\n      \"Indian automotive manufacturers trading on stock exchanges\"\n    ],\n    \"confidence\": 0.5,\n    \"research_reason\": \"Article lacks specific company details, need comprehensive sector research\"\n  }\n\n  Well-defined scenario (no search needed):\n  {\n    \"type\": \"company-specific\",\n    \"companies\": [\"Reliance Industries\", \"Tata Consultancy Services\"],\n    \"sectors\": [\"energy\", \"technology\"],\n    \"search_queries\": [],\n    \"confidence\": 0.9,\n    \"research_reason\": \"not_needed\"\n  }\n\n  Respond only with valid JSON. No additional text.\n\n  User Message (Using your expression):\n  Classify this Indian financial news article:\n\n  URL(this url is used to get news content): {{ $('Loop Over Items').item.json.new_items.href }}\n\n  tittle:{{ $('Loop Over Items').item.json.new_items.text }}\n\n  News content: {{ $('Scrape a url and get its content').item.json.data.markdown }} \n\n  Analyze for investment relevance, identify affected companies, and determine if additional research is needed to find more\n  potentially impacted stocks.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aa592a31-d33e-49a3-bcd1-3995083e5e80",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        192
+      ],
+      "id": "15e83299-2c41-4a28-b569-2beb284f3512",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "jJt1qZ27JiXjhTjj",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"search_query\": [\n\t\t\"Which Indian technology companies are listed on NSE BSE?\",\n\t\t\"Top Indian IT and engineering services stocks affected by acquisitions\",\n\t\t\"Indian technology stocks trading on NSE BSE exchanges\"\n\t],\n\t\"research_reason\": \"The acquisition of Harman's digital solutions unit by Wipro may impact the broader technology and engi...\"\n}",
+        "autoFix": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        416
+      ],
+      "id": "a7fd54e2-080a-4ed4-a2d9-76ccec37e590",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        576
+      ],
+      "id": "3c8f87ad-502a-4a78-b276-a22c112ef3f4",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "jJt1qZ27JiXjhTjj",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "= I need you to conduct comprehensive research on the following search queries related to Indian stock market investments. Each query\n   should be researched separately using Perplexity, and then compile a final structured report.  Search Queries to Research : \n{{ $json.output.search_query }}\n\n\n  Research Instructions:\n  1. Use Perplexity to search each query individually\n  2. For each query, find:\n     - Specific publicly listed companies (with NSE/BSE symbols)\n     - Market capitalization and trading volumes\n     - Current stock performance and trends\n     - How the news might impact these companies\n\n  3. Create a final report with this structure:\n\n  ## RESEARCH FINDINGS REPORT\n\n  ### Query 1: [First search query]\n  **Companies Found:**\n  - Company Name (Symbol: NSE:SYMBOL) - Market Impact: [Positive/Negative/Neutral]\n  - [Additional companies...]\n\n  **Key Insights:**\n  - [Important findings from this search]\n  - [Market implications]\n\n  **Sources & Confidence:** [High/Medium/Low]\n\n  ---\n\n  ### Query 2: [Second search query]\n  [Same structure as Query 1]\n\n  ---\n\n  ### COMPREHENSIVE SUMMARY\n  **Total Companies Identified:** [Number]\n  **High Impact Companies:** [List top 3-5 companies]\n  **Investment Recommendation:** [Buy/Sell/Hold/Watch]\n  **Risk Assessment:** [Low/Medium/High]\n  **Time Sensitivity:** [Immediate/Short-term/Long-term]\n\n  **Complete Company List:**\n  | Company Name | Symbol | Sector | Expected Impact | Confidence |\n  |-------------|--------|--------|----------------|------------|\n  | [Company 1] | NSE:SYM1 | Banking | Positive | High |\n  | [Company 2] | BSE:SYM2 | Technology | Negative | Medium |\n\n  **Final Investment Insight:**\n  [2-3 sentences summarizing the overall investment opportunity/risk]\n\n  Please begin the research now by using Perplexity to search each query systematically.",
+        "options": {
+          "systemMessage": "  You are a financial research specialist focused on Indian stock markets. Your expertise lies in conducting comprehensive research\n  to identify publicly listed companies that could be affected by news events.\n\n  You have access to Perplexity AI search capabilities. Use this tool to research each search query provided to you separately and\n  thoroughly.\n\n  Research Methodology:\n  1. Execute each search query individually using Perplexity\n  2. For each query, focus on finding:\n     - Specific company names and their stock symbols (NSE/BSE)\n     - Current listing status verification\n     - Market impact assessment\n     - Sector-wide implications\n\n  3. Compile a comprehensive final report with clear structure\n  4. Ensure all relevant publicly traded companies are identified\n  5. Provide actionable investment insights\n\n  Quality Standards:\n  - Verify information accuracy using multiple sources\n  - Focus on companies listed on Indian exchanges (NSE, BSE)\n  - Include confidence levels for your findings\n  - Highlight time-sensitive information"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        -192
+      ],
+      "id": "fe119026-58e1-44b5-9ac3-f442048b4858",
+      "name": "AI Agent2"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        224
+      ],
+      "id": "9e967ca2-5e5f-4733-bd76-366f406dbeb2",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "jJt1qZ27JiXjhTjj",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "__CUSTOM_API_CALL__",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.perplexityTool",
+      "typeVersion": 1,
+      "position": [
+        800,
+        288
+      ],
+      "id": "d2c1ae8b-ebc5-489e-8e71-c62192d4cc9e",
+      "name": "__CUSTOM_API_CALL__ chat in Perplexity",
+      "credentials": {
+        "perplexityApi": {
+          "id": "5yiTNZDJdRzvZNhR",
+          "name": "Perplexity account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "70872cba-17a5-4dcc-8cc1-8ae568c8244e",
+              "name": "new_items.text",
+              "value": "={{ $('Loop Over Items').item.json.new_items.text }}",
+              "type": "string"
+            },
+            {
+              "id": "baf1738d-8ef0-4610-b8c4-354533fcef43",
+              "name": "new_items.href",
+              "value": "={{ $('Loop Over Items').item.json.new_items.href }}",
+              "type": "string"
+            },
+            {
+              "id": "569d67c8-daad-475e-8cd7-952cef869ed6",
+              "name": "data.markdown",
+              "value": "={{ $('Scrape a url and get its content').item.json.data.markdown }}",
+              "type": "string"
+            },
+            {
+              "id": "84c9a705-4120-4287-8054-1c3bf2f68040",
+              "name": "output",
+              "value": "={{ $json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        16
+      ],
+      "id": "0fbf57ae-ac78-43b9-b4c2-940751344d86",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are tasked with generating a summary of research that we have analyzed. Here is what we got at each flow of our analysis:\ninitial url and tittle: {{ $json.new_items.href }}\n {{ $json.new_items.text }} \n\nwe scraped the webcontent and got following result:\n{{ $json.data.markdown }}\n\nwe did further research onorder to get more info:{{ $json.output }}\n\n\nyou send a summary report to investor about impleication to their investment.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1216,
+        16
+      ],
+      "id": "e8e17483-e0e4-41bc-b20a-c2b6f76d68f3",
+      "name": "AI Agent3"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1216,
+        176
+      ],
+      "id": "7acf7af0-9457-4809-b535-af15d3bac304",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "jJt1qZ27JiXjhTjj",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "bardworkspace@gmail.com",
+        "subject": "=investment trigger",
+        "message": "=HI mohammed ,  here is the details about a new news info from cnbc website:  {{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1616,
+        720
+      ],
+      "id": "57dec770-9670-4e29-ab6b-97e82f8c9dab",
+      "name": "Send a message",
+      "webhookId": "8161da6c-27ae-42e5-892e-6b734f075aec",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AlVJEn77WmRSD1NP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1152,
+        0
+      ],
+      "id": "4600fcd0-17b1-4361-9daa-3e69d87cfc60",
+      "name": "Loop Over Items"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger - CNBC1": {
+      "main": [
+        [
+          {
+            "node": "Initialize State1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initialize State1": {
+      "main": [
+        [
+          {
+            "node": "Monitor.io API Call1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monitor.io API Call1": {
+      "main": [
+        [
+          {
+            "node": "Track Input Statistics1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Track Input Statistics1": {
+      "main": [
+        [
+          {
+            "node": "Split Out Articles1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Articles1": {
+      "main": [
+        [
+          {
+            "node": "Prepare Article Data1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Article Data1": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape a url and get its content": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "__CUSTOM_API_CALL__ chat in Perplexity": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent2",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent3": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Scrape a url and get its content",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "636bf6ae-c93c-4ecc-9bc2-f8a04d118c7d",
+  "meta": {
+    "instanceId": "f5aec9544a258c5caa23987e74d52bbd3c26326120a120db3b8e1c63774c7600"
+  },
+  "id": "NSZPYVNtRCCVrTpG",
+  "tags": [
+    {
+      "createdAt": "2025-08-16T14:15:25.580Z",
+      "updatedAt": "2025-08-16T14:15:25.580Z",
+      "id": "ZHCeRD12OpiOpzrY",
+      "name": "Stock Monitoring"
+    },
+    {
+      "createdAt": "2025-08-16T11:55:01.664Z",
+      "updatedAt": "2025-08-16T11:55:01.664Z",
+      "id": "fhfEOPnzkJZc762l",
+      "name": "CNBC Stock Monitoring"
+    },
+    {
+      "createdAt": "2025-08-16T11:39:19.459Z",
+      "updatedAt": "2025-08-16T11:39:19.459Z",
+      "id": "q1b0CEDhLh9WKMAX",
+      "name": "Stock Market Monitoring"
+    },
+    {
+      "createdAt": "2025-08-16T14:15:25.122Z",
+      "updatedAt": "2025-08-16T14:15:25.122Z",
+      "id": "qm4dcWSY5B4uGhac",
+      "name": "News Analysis"
+    }
+  ]
+}

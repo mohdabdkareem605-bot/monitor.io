@@ -1,0 +1,85 @@
+# Monitor.io Simplified Configuration
+# 
+# This configuration file provides operational flexibility for the simplified
+# monitoring system while maintaining sensible defaults for all settings.
+
+# Server Configuration
+server:
+  host: 0.0.0.0                    # Bind to all interfaces (use 127.0.0.1 for localhost only)
+  port: 8000                       # HTTP port for the API server
+  debug: false                     # Enable debug mode for development
+  title: "Monitor.io Simplified API"
+  version: "1.0.0"
+
+# Website Monitoring Settings
+monitoring:
+  request_timeout: 30              # HTTP request timeout in seconds
+  user_agent: "Monitor.io/1.0 (Website Change Detection Bot)"
+  max_concurrent_requests: 1       # Always 1 for sequential processing
+  request_delay: 1.0               # Delay between requests in seconds
+
+# Database Configuration
+database:
+  path: "monitor.db"               # SQLite database file path
+  backup_enabled: true             # Enable automatic backups
+  backup_interval_hours: 24        # Backup interval in hours
+
+# Queue Management
+queue:
+  max_concurrent: 1                # Sequential processing (always 1)
+  request_timeout: 60              # Individual request timeout in seconds
+
+# Rate Limiting (prevents overwhelming target websites)
+rate_limiting:
+  enabled: true                    # Enable rate limiting
+  requests_per_minute: 10          # Maximum requests per minute per client
+  burst_size: 5                    # Burst allowance for short spikes
+
+# Logging Configuration
+logging:
+  level: "INFO"                    # Log level: DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: null                       # Log file path (null = stdout only)
+
+# Predefined Websites for Quick Setup
+predefined_websites:
+  - name: "CNBCTV18 Business"
+    url: "https://www.cnbctv18.com/business/"
+    css_selector: "article.jsx-95506e352219bddb.story-item"
+    multi_selector:
+      main: "article.jsx-95506e352219bddb.story-item"
+      mappings:
+        title: "h2[class*=\"story-title\"]"
+        url: "@href"
+        category: "span[class*=\"story-cat\"]"
+        date: "span.story-date > time"
+        duration: "span[class*=\"story-dur\"]"
+        summary: "p[class*=\"story-desc\"]"
+        text: "text"
+    description: "Monitor CNBCTV18 business news articles"
+
+  - name: "Business Standard News"
+    url: "https://www.business-standard.com/industry/news"
+    css_selector: "div.listingstyle_cardlistlist__dfq57.cardlist"
+    multi_selector:
+      main: "div.listingstyle_cardlistlist__dfq57.cardlist"
+      mappings:
+        title: "a.smallcard-title"
+        url: "a.smallcard-title@href"
+        summary: "p.bookreview-title"
+        date: "span.listingstyle_updtText__lnZb7 span"
+        is_premium: "span.premium_categorytext__IqxZz"
+        image_url: "img@src"
+        image_title: "img@title"
+        text: "text"
+    description: "Monitor Business Standard industry news with premium detection"
+
+# Environment Variable Overrides Available:
+# MONITOR_HOST - Override server.host
+# MONITOR_PORT - Override server.port  
+# MONITOR_DEBUG - Override server.debug
+# MONITOR_DB_PATH - Override database.path
+# MONITOR_REQUEST_TIMEOUT - Override monitoring.request_timeout
+# MONITOR_LOG_LEVEL - Override logging.level
+# MONITOR_LOG_FILE - Override logging.file
+# MONITOR_RATE_LIMIT - Override rate_limiting.requests_per_minute

@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__n8n-mcp__tools_documentation",
+      "mcp__n8n-mcp__search_nodes",
+      "mcp__n8n-mcp__get_node_essentials",
+      "mcp__n8n-mcp__list_tasks",
+      "mcp__n8n-mcp__get_node_as_tool_info",
+      "Bash(find:*)",
+      "Bash(python:*)",
+      "mcp__n8n-mcp__validate_node_operation",
+      "mcp__n8n-mcp__get_property_dependencies",
+      "mcp__n8n-mcp__search_templates",
+      "mcp__n8n-mcp__list_node_templates",
+      "mcp__n8n-mcp__list_ai_tools",
+      "mcp__n8n-mcp__validate_workflow",
+      "mcp__n8n-mcp__list_nodes",
+      "mcp__n8n-mcp__get_node_for_task",
+      "mcp__n8n-mcp__get_node_documentation"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "n8n-mcp"
+  ],
+  "outputStyle": "Explanatory"
+}
